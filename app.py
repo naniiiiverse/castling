@@ -68,11 +68,12 @@ def create_app():
 
     @app.get("/sw.js")
     def service_worker():
-        return send_from_directory(
-            app.static_folder, "sw.js",
-            mimetype="application/javascript",
-            headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"},
+        response = send_from_directory(
+            app.static_folder, "sw.js", mimetype="application/javascript"
         )
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
     @app.template_filter("fromjson")
     def fromjson_filter(value):
