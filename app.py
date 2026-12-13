@@ -1,0 +1,119 @@
+"""Castling application factory.
+
+Run locally:  flask --app app run
+Run in prod:  gunicorn "app:create_app()" --bind 0.0.0.0:$PORT
+"""
+import json
+import os
+from datetime import date
+
+from flask import Flask, g, render_template, send_from_directory, url_for
+
+from auth import init_oauth, set_current_user
+from config import Config
+from db import close_db, init_db, one
+from routes.admin_routes import bp as admin_bp
+from routes.account_routes import bp as account_bp
+from routes.auth_routes import bp as auth_bp
+from routes.cast_routes import bp as cast_bp
+from routes.chat_routes import bp as chat_bp
+from routes.file_routes import bp as files_bp
+from routes.main_routes import bp as main_bp
+from routes.profile_routes import bp as profile_bp
+from routes.report_routes import bp as report_bp
+from security import check_csrf, csrf_input
+
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+
+    os.makedirs(app.config["DATA_DIR"], exist_ok=True)
+    os.makedirs(app.config["UPLOAD_DIR"], exist_ok=True)
+
+    init_db(app)
+    init_oauth(app)
+
+    app.teardown_appcontext(close_db)
+    app.before_request(check_csrf)
+    app.before_request(set_current_user)
+
+    @app.context_processor
+    def inject_globals():
+        user = getattr(g, "user", None)
+        applicants_href = url_for("cast.board")
+        if user is not None and user["role"] == "agency":
+            call = one(
+                "SELECT id FROM casting_calls WHERE agency_id = ? ORDER BY id DESC LIMIT 1",
+                (user["id"],),
+            )
+            if call is not None:
+                applicants_href = url_for("cast.applicants", call_id=call["id"])
+        return {
+            "csrf_input": csrf_input,
+            "user": user,
+            "chai_link": app.config["CHAI_UPI_LINK"],
+            "applicants_href": applicants_href,
+            "effective_date": app.config["EFFECTIVE_DATE"],
+            "grievance_name": app.config["GRIEVANCE_NAME"],
+            "grievance_email": app.config["GRIEVANCE_EMAIL"],
+        }
+
+    @app.get("/manifest.webmanifest")
+    def manifest():
+        return send_from_directory(
+            app.static_folder, "manifest.webmanifest",
+            mimetype="application/manifest+json",
+        )
+
+    @app.get("/sw.js")
+    def service_worker():
+        return send_from_directory(
+            app.static_folder, "sw.js",
+            mimetype="application/javascript",
+            headers={"Service-Worker-Allowed": "/", "Cache-Control": "no-cache"},
+        )
+
+    @app.template_filter("fromjson")
+    def fromjson_filter(value):
+        try:
+            return json.loads(value)
+        except (TypeError, ValueError):
+            return []
+
+    @app.template_filter("age")
+    def age_filter(dob_text):
+        try:
+            dob = date.fromisoformat(dob_text)
+        except (TypeError, ValueError):
+            return ""
+        today = date.today()
+        return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+
+    @app.errorhandler(400)
+    @app.errorhandler(403)
+    @app.errorhandler(404)
+    @app.errorhandler(429)
+    @app.errorhandler(503)
+    def handle_error(error):
+        code = getattr(error, "code", 500)
+        return render_template("error.html", code=code, message=error.description), code
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(profile_bp)
+    app.register_blueprint(cast_bp)
+    app.register_blueprint(chat_bp)
+    app.register_blueprint(report_bp)
+    app.register_blueprint(account_bp)
+    app.register_blueprint(admin_bp)
+    app.register_blueprint(files_bp)
+    return app
+
+
+if __name__ == "__main__":
+    create_app().run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", "5000")),
+        debug=Config.DEBUG,
+    )

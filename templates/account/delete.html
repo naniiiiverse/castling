@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<h2>DELETE ACCOUNT</h2>
+<p class="alert">This permanently removes your profile, photos, applications and messages. It cannot be undone.</p>
+<form method="post">
+  {{ csrf_input() }}
+  <label>Type DELETE to confirm
+    <input name="confirm" required placeholder="DELETE">
+  </label>
+  <button class="btn go">Delete my account</button>
+</form>
+<p><a href="{{ url_for('main.dashboard') }}">Cancel</a></p>
+{% endblock %}

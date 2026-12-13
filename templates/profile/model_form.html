@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Model profile{% endblock %}
+{% block content %}
+<h2>MODEL PROFILE</h2>
+<p class="mut">Your profile is reviewed before it goes live. You must be 18 or older.</p>
+{% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form">
+  {{ csrf_input() }}
+  <label>Full name
+    <input name="name" required value="{{ user['name'] if user['name'] else '' }}">
+  </label>
+  <label>Date of birth
+    <input name="dob" type="date" required value="{{ existing['dob'] if existing else '' }}">
+  </label>
+  <label>Area in Hyderabad
+    <input name="area" required value="{{ existing['area'] if existing else '' }}">
+  </label>
+  <label>Height (cm)
+    <input name="height" type="number" min="80" max="250" required value="{{ existing['height_cm'] if existing else '' }}">
+  </label>
+  <label>Weight (kg, optional — never a search filter)
+    <input name="weight" type="number" min="20" max="300" value="{{ existing['weight_kg'] if existing and existing['weight_kg'] else '' }}">
+  </label>
+  <label>Hair colour
+    <select name="hair">{% for h in hair_options %}<option {% if existing and existing['hair'] == h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select>
+  </label>
+  <label>Skin tone (optional — never a search filter)
+    <input name="skin" value="{{ existing['skin_tone'] if existing and existing['skin_tone'] else '' }}">
+  </label>
+  <label>Experience
+    <select name="experience">
+      <option {% if existing and existing['experience'] == 'Fresher' %}selected{% endif %}>Fresher</option>
+      <option {% if existing and existing['experience'] == 'Experienced' %}selected{% endif %}>Experienced</option>
+    </select>
+  </label>
+  <label>Languages (comma separated)
+    <input name="languages" value="{{ existing['languages'] if existing else '' }}">
+  </label>
+  <fieldset class="field">
+    <legend>Categories</legend>
+    <div class="chips">{% for c in categories %}
+      <label class="chip"><input type="checkbox" name="categories" value="{{ c }}"
+        {% if existing and c in (existing['categories'] | fromjson) %}checked{% endif %}> {{ c }}</label>
+    {% endfor %}</div>
+  </fieldset>
+  <label>Social link (Instagram etc.)
+    <input name="social" value="{{ existing['social'] if existing else '' }}">
+  </label>
+  <label>Intro video link (optional)
+    <input name="video_url" type="url" value="{{ existing['video_url'] if existing else '' }}">
+  </label>
+  <label>Short intro (optional)
+    <textarea name="intro" rows="3">{{ existing['intro'] if existing else '' }}</textarea>
+  </label>
+
+  <div class="field">
+    <label>Portfolio photos (1–3, resized in your browser)
+      <input type="file" id="upload-input" accept="image/*" multiple
+        data-endpoint="{{ url_for('profile.upload_photo') }}"
+        data-field="photo_ids" data-multipart="photo">
+    </label>
+    <p id="upload-status" class="mut small" role="status"></p>
+    <div id="upload-list" class="thumbs">
+      {% if existing %}
+        {% for p in existing_photos %}
+          <div class="thumb" data-file-id="{{ p['id'] }}">
+            <img src="{{ url_for('files.serve', file_id=p['id']) }}" width="72" alt="Portfolio photo">
+            <span class="mut small">{{ p['status'] }}</span>
+            <button type="button" class="ghost" data-remove="{{ url_for('profile.delete_photo', file_id=p['id']) }}">Remove</button>
+            <input type="hidden" name="photo_ids" value="{{ p['id'] }}">
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <label class="check"><input type="checkbox" required> I confirm the details and photos are mine and I am 18 or older.</label>
+  <button class="btn go">Send for approval</button>
+</form>
+<script src="{{ url_for('static', filename='js/upload.js') }}" defer></script>
+{% endblock %}

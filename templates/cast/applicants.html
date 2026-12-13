@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+<h2>APPLICANTS</h2>
+<div class="box">
+  <h3>{{ call['title'] }}</h3>
+  <p class="mut">{{ call['shoot_date'] }} at {{ call['shoot_time'] }}, {{ call['area'] }}. Needs {{ call['needed'] }}. Apply by {{ call['last_date'] }}.</p>
+  <p><b>{{ call['pay'] }}</b></p>
+</div>
+
+{% for r in rows %}
+  {% set pic = photos.get(r['model_id'])[0] if photos.get(r['model_id']) else none %}
+  <div class="box">
+    {% if pic %}
+      <div class="comp" style="background-image:url('{{ url_for('files.serve', file_id=pic['id']) }}')"></div>
+    {% endif %}
+    <h3>{{ r['model_name'] }}</h3>
+    <p class="mut">{{ r['dob'] | age }} yrs · {{ r['height_cm'] }} cm · {{ r['hair'] }} hair · {{ r['experience'] }} · {{ r['area'] }}</p>
+    <p class="mut small">Social: {{ r['social'] or '—' }}</p>
+    {% if r['video_url'] %}<p><a href="{{ r['video_url'] }}" rel="noopener noreferrer">Intro video</a></p>{% endif %}
+    <p>Status: <b>{{ r['status'] }}</b></p>
+    <div class="row">
+      <form method="post" action="{{ url_for('cast.set_status', app_id=r['id'], status='shortlisted') }}">
+        {{ csrf_input() }}<button class="btn go">Shortlist</button>
+      </form>
+      <form method="post" action="{{ url_for('cast.set_status', app_id=r['id'], status='selected') }}">
+        {{ csrf_input() }}<button class="btn">Select</button>
+      </form>
+      <form method="post" action="{{ url_for('cast.set_status', app_id=r['id'], status='not selected') }}">
+        {{ csrf_input() }}<button class="btn">Not selected</button>
+      </form>
+    </div>
+    <div class="row">
+      <form method="post" action="{{ url_for('chat.start', app_id=r['id']) }}">
+        {{ csrf_input() }}<button class="btn go">Message</button>
+      </form>
+      <a class="btn" href="{{ url_for('report.form', target_id=r['model_id']) }}">Report</a>
+    </div>
+  </div>
+{% else %}
+  <p class="mut">No applicants yet.</p>
+{% endfor %}
+{% endblock %}

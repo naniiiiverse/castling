@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Agency details{% endblock %}
+{% block content %}
+<h2>AGENCY DETAILS</h2>
+<p class="mut">Your business details are checked before you can post casting calls.</p>
+{% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form">
+  {{ csrf_input() }}
+  <label>Agency name
+    <input name="name" required value="{{ user['name'] or '' }}">
+  </label>
+  <label>Registration / GST number
+    <input name="reg_number" required value="{{ existing['reg_number'] if existing else '' }}">
+  </label>
+  <label>Website
+    <input name="website" value="{{ existing['website'] if existing else '' }}">
+  </label>
+  <label>Social link
+    <input name="social" value="{{ existing['social'] if existing else '' }}">
+  </label>
+  <label>Contact person
+    <input name="contact_person" required value="{{ existing['contact_person'] if existing else '' }}">
+  </label>
+
+  <div class="field">
+    <label>Proof document (image or PDF, shown only to admin)
+      <input type="file" id="upload-input" accept="image/*,application/pdf"
+        data-endpoint="{{ url_for('profile.upload_proof') }}"
+        data-field="proof_file_id" data-multipart="proof">
+    </label>
+    <p id="upload-status" class="mut small" role="status"></p>
+    <div id="upload-list" class="thumbs">
+      {% if existing and existing['proof_file_id'] %}
+        <div class="thumb">
+          <span>Proof uploaded (id {{ existing['proof_file_id'] }})</span>
+          <input type="hidden" name="proof_file_id" value="{{ existing['proof_file_id'] }}">
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <button class="btn go">Send for approval</button>
+</form>
+<script src="{{ url_for('static', filename='js/upload.js') }}" defer></script>
+{% endblock %}

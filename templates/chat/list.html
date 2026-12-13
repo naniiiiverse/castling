@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<h2>MESSAGES</h2>
+{% if user['role'] == 'model' %}
+  <p class="alert">Safety: never pay for a casting. Meet at a verified studio and tell someone where you are going.</p>
+{% endif %}
+
+<div class="grid">
+  {% for item in items %}
+    <a class="box" href="{{ url_for('chat.threads', thread_id=item['id']) }}">
+      <b>{{ item['other'] }}</b>
+      <p class="mut small">{{ item['last'] or 'No messages yet.' }}</p>
+    </a>
+  {% else %}
+    <p class="mut">
+      {% if user['role'] == 'model' %}Agencies message first. Apply to a call and wait to hear back.
+      {% elif user['role'] == 'agency' %}Open an applicant and tap Message.
+      {% else %}No conversations yet.{% endif %}
+    </p>
+  {% endfor %}
+</div>
+
+{% if active %}
+  <div class="box">
+    <div id="msgs">
+      {% for m in messages %}
+        <div class="msg"><b>{{ m['sender_name'] }}:</b> {{ m['body'] }}</div>
+      {% endfor %}
+    </div>
+    {% if user['role'] in ['model', 'agency'] %}
+      <form method="post" action="{{ url_for('chat.send', thread_id=active) }}">
+        {{ csrf_input() }}
+        <input name="body" maxlength="2000" required placeholder="Write a message">
+        <button class="btn go">Send</button>
+      </form>
+    {% endif %}
+    {% set other_id = items|selectattr('id','equalto',active)|first %}
+    {% if other_id and user['role'] != 'admin' %}
+      <p><a class="mut small" href="{{ url_for('report.form', target_id=other_id['target_id']) }}">Report this user</a></p>
+    {% endif %}
+    <p class="mut small">Messages update automatically.</p>
+  </div>
+  <script>
+  (function () {
+    var box = document.getElementById('msgs');
+    if (!box) return;
+    var url = '{{ url_for('chat.poll', thread_id=active) }}';
+    var last = {{ (messages[-1]['id'] if messages else 0) | tojson }};
+    async function poll() {
+      try {
+        var res = await fetch(url + '?after=' + last);
+        if (!res.ok) return;
+        var data = await res.json();
+        data.messages.forEach(function (m) {
+          var row = document.createElement('div');
+          row.className = 'msg';
+          var name = document.createElement('b');
+          name.textContent = m.sender + ': ';
+          row.appendChild(name);
+          row.appendChild(document.createTextNode(m.body));
+          box.appendChild(row);
+          last = m.id;
+        });
+        if (data.messages.length) box.scrollTop = box.scrollHeight;
+      } catch (err) {}
+    }
+    setInterval(poll, 4000);
+  })();
+  </script>
+{% endif %}
+{% endblock %}

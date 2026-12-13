@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Your model profile{% endblock %}
+{% block content %}
+<h2>YOUR PROFILE</h2>
+<p>Status: <b class="status-pill {{ user['status'] }}">{{ user['status'] }}</b></p>
+{% if user['status'] == 'rejected' %}<p class="alert">Your profile was not approved. You can edit and re-submit.</p>{% endif %}
+
+{% set approved = [] %}
+{% for p in photos %}{% if p['status'] == 'approved' %}{% set _ = approved.append(p) %}{% endif %}{% endfor %}
+{% if approved %}
+  <div class="comp" style="background-image:url('{{ url_for('files.serve', file_id=approved[0]['id']) }}')"></div>
+{% endif %}
+
+<div class="box">
+  <h3>{{ user['name'] or 'Model' }}</h3>
+  <p class="mut">{{ model['dob'] | age }} yrs · {{ model['height_cm'] }} cm · {{ model['hair'] }} hair · {{ model['experience'] }} · {{ model['area'] }}</p>
+  {% if model['intro'] %}<p>{{ model['intro'] }}</p>{% endif %}
+  {% if model['languages'] %}<p><span class="mut">Languages:</span> {{ model['languages'] }}</p>{% endif %}
+  {% if model['categories'] and model['categories'] != '[]' %}<p><span class="mut">Categories:</span> {{ model['categories'] | fromjson | join(', ') }}</p>{% endif %}
+  {% if model['social'] %}<p><span class="mut">Social:</span> {{ model['social'] }}</p>{% endif %}
+  {% if model['video_url'] %}<p><a href="{{ model['video_url'] }}" rel="noopener noreferrer">Intro video</a></p>{% endif %}
+</div>
+
+<div class="field">
+  <h3>Photos</h3>
+  {% for p in photos %}
+    <div class="thumb">
+      <img src="{{ url_for('files.serve', file_id=p['id']) }}" width="88" alt="Portfolio photo">
+      <span class="mut small">{{ p['status'] }}</span>
+    </div>
+  {% endfor %}
+</div>
+<p><a class="btn" href="{{ url_for('profile.setup') }}">Edit profile</a></p>
+{% endblock %}

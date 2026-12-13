@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Your dashboard{% endblock %}
+{% block content %}
+<h2>YOUR ACCOUNT</h2>
+<div class="box">
+  <p><span class="mut">Name</span><br>{{ user['name'] or '—' }}</p>
+  <p><span class="mut">Email</span><br>{{ user['email'] }}</p>
+  <p><span class="mut">Role</span><br><b>{{ user['role'] }}</b></p>
+  <p><span class="mut">Status</span><br><b class="status-pill {{ user['status'] }}">{{ user['status'] }}</b></p>
+</div>
+{% if user['role'] == 'admin' %}
+  <div class="grid">
+    <div class="box"><h3>{{ stats.models }}</h3><p class="mut">Models to review</p></div>
+    <div class="box"><h3>{{ stats.agencies }}</h3><p class="mut">Agencies to review</p></div>
+    <div class="box"><h3>{{ stats.photos }}</h3><p class="mut">New photos to review</p></div>
+    <div class="box"><h3>{{ stats.calls }}</h3><p class="mut">Calls to review</p></div>
+    <div class="box"><h3>{{ stats.reports }}</h3><p class="mut">Open reports</p></div>
+  </div>
+  <p><a class="btn go" href="{{ url_for('admin.review') }}">Open approvals</a></p>
+{% elif user['status'] == 'approved' %}
+  <p class="mut">Your profile is live. Casting tools arrive in Phase 3.</p>
+{% else %}
+  <p class="mut">Your profile is with the admin for review. You can edit it any time.</p>
+{% endif %}
+{% endblock %}

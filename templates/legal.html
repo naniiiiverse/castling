@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Terms & Privacy{% endblock %}
+{% macro section(title, items) %}
+<h3>{{ title }}</h3>
+<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+{% endmacro %}
+{% block content %}
+<h1>TERMS <span class="dot">&amp;</span> PRIVACY</h1>
+<p class="mut small">Effective date: {{ effective_date }}. Please read both documents before using Castling.</p>
+
+<h2>TERMS OF SERVICE</h2>
+{{ section('1. About Castling', [
+  'Castling is an online platform that connects models with modelling agencies in Hyderabad.',
+  'We are not an agency, employer or agent, and we do not take part in shoots, contracts or payments between users.',
+  'By creating an account you accept these terms and the Privacy Policy.'
+]) }}
+{{ section('2. Eligibility and accounts', [
+  'You must be at least 18 years old. Date of birth is checked when you submit a model profile.',
+  'Information and photos must be true, current and your own.',
+  'One account per person or business, and one role (model or agency) per account. Keep your Google login secure.',
+  'Profiles, agencies, new photos and casting calls are reviewed before approval. Approval is not a guarantee or endorsement of anyone.'
+]) }}
+{{ section('3. Agencies and casting calls', [
+  'State the role, date, time, area, person in charge, number needed, last date to apply and the pay, or state clearly that the work is unpaid.',
+  'Never ask a model for a registration, portfolio, casting or placement fee. Models are never charged to use Castling.',
+  'Use applicant details only for the casting applied for. Do not copy, sell or share them.'
+]) }}
+{{ section('4. Prohibited conduct', [
+  'Nudity or sexually explicit content, and sexual requests.',
+  'Harassment, discrimination, threats or abuse.',
+  'Fake identities, false castings, scams or requests for money.',
+  'Using another person’s photos, or scraping data from the platform.'
+]) }}
+{{ section('5. Content and enforcement', [
+  'You keep ownership of your content. You give us permission to store and display it only to run the platform.',
+  'We may remove content, warn, suspend or ban accounts that break these terms or the law.'
+]) }}
+{{ section('6. Safety and liability', [
+  'Check who you are dealing with, meet at a verified venue and tell someone where you are going.',
+  'To the extent the law allows, we are not liable for the conduct of users or for dealings outside the platform.',
+  'These terms are governed by the laws of India, with courts in Hyderabad having jurisdiction.'
+]) }}
+
+<h2>PRIVACY POLICY</h2>
+{{ section('1. What we collect', [
+  'Google account name, email address and verified email status.',
+  'Models: date of birth, area, height, hair colour, experience, languages, categories, social links and photos. Weight and skin tone are optional.',
+  'Agencies: business name, registration or GST number, proof document, website, social links and contact person.',
+  'Applications, shortlisting status, messages and reports.'
+]) }}
+{{ section('2. How we use it', [
+  'To verify accounts, show approved profiles, process applications, deliver messages and keep users safe.',
+  'We do not sell personal data and we do not show ads.'
+]) }}
+{{ section('3. Who can see it', [
+  'Approved agencies can see profiles of models who applied to their casting call, including social links. Weight and skin tone are never used as search filters.',
+  'Exact venues are shown only to shortlisted or selected models.',
+  'Proof documents are visible only to admins. Admins can review reported conversations.',
+  'Service providers that host the platform, and authorities where the law requires.'
+]) }}
+{{ section('4. Retention, security and your rights', [
+  'We keep data while your account is active, and delete it on request (you can delete your account in the app) unless the law requires us to keep it.',
+  'We take reasonable security measures, but no system is completely secure.',
+  'You may access, correct or delete your data, or withdraw consent, by writing to the Grievance Officer.'
+]) }}
+
+<h2>GRIEVANCE OFFICER</h2>
+{{ section('Contact', [
+  'Name: {{ grievance_name }}',
+  'Email: {{ grievance_email or "to be added" }}',
+  'Complaints are acknowledged within 24 hours and resolved within 7 days.',
+  'Complaints about nudity, impersonation or morphed images are acted on within 2 hours.',
+  'We will post changes to these documents here with a new effective date.'
+]) }}
+{% endblock %}

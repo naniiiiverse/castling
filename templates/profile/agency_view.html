@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Your agency profile{% endblock %}
+{% block content %}
+<h2>YOUR AGENCY</h2>
+<p>Status: <b class="status-pill {{ user['status'] }}">{{ user['status'] }}</b></p>
+<div class="box">
+  <h3>{{ user['name'] }}</h3>
+  <p><span class="mut">Registration / GST:</span> {{ agency['reg_number'] }}</p>
+  {% if agency['website'] %}<p><span class="mut">Website:</span> {{ agency['website'] }}</p>{% endif %}
+  {% if agency['social'] %}<p><span class="mut">Social:</span> {{ agency['social'] }}</p>{% endif %}
+  <p><span class="mut">Contact person:</span> {{ agency['contact_person'] }}</p>
+  <p class="mut small">Proof document: uploaded{% if agency['proof_file_id'] %} (id {{ agency['proof_file_id'] }}){% endif %} — only admins can open it.</p>
+</div>
+{% if user['status'] != 'approved' %}<p class="mut">You can post casting calls once an admin approves your agency.</p>{% endif %}
+<p><a class="btn" href="{{ url_for('profile.setup') }}">Edit details</a></p>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Post a casting call{% endblock %}
+{% block content %}
+<h2>POST A CALL</h2>
+<p class="mut">Every call is reviewed before it goes live. Models are never charged.</p>
+{% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+<form method="post" class="form">
+  {{ csrf_input() }}
+  <label>Role / shoot
+    <input name="title" required placeholder="Ethnic wear shoot">
+  </label>
+  <label>Shoot date
+    <input name="shoot_date" type="date" required>
+  </label>
+  <label>Time
+    <input name="shoot_time" type="time" required>
+  </label>
+  <label>Area (public)
+    <input name="area" required placeholder="Banjara Hills">
+  </label>
+  <label>Exact venue (shortlisted models only)
+    <input name="venue" required>
+  </label>
+  <label>Person in charge
+    <input name="lead" required>
+  </label>
+  <label>Models needed
+    <input name="needed" type="number" min="1" max="500" required>
+  </label>
+  <label>Last date to apply
+    <input name="last_date" type="date" required>
+  </label>
+  <label>Pay — an amount, or write "Unpaid"
+    <input name="pay" required placeholder="₹3,000 per day or Unpaid">
+  </label>
+  <button class="btn go">Send for review</button>
+</form>
+{% endblock %}

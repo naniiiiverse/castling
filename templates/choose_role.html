@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Join Castling{% endblock %}
+{% block content %}
+<h2>JOIN AS</h2>
+<p class="mut">You can only pick one. This cannot be changed later.</p>
+
+<div class="grid">
+  <form method="post" class="box pick">
+    {{ csrf_input() }}
+    <h3>Model</h3>
+    <p class="mut">Show your portfolio and hear about castings.</p>
+    <button class="btn go" name="role" value="model">I'm a model</button>
+  </form>
+  <form method="post" class="box pick">
+    {{ csrf_input() }}
+    <h3>Agency</h3>
+    <p class="mut">Verify your business and post casting calls.</p>
+    <button class="btn go" name="role" value="agency">We're an agency</button>
+  </form>
+</div>
+{% endblock %}

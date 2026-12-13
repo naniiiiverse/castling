@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Admin approvals{% endblock %}
+{% block content %}
+<h2>APPROVALS</h2>
+
+<h3>Models <span class="mut small">{{ models | length }}</span></h3>
+{% for m in models %}
+  <div class="box">
+    <h3>{{ m['name'] }}</h3>
+    <p class="mut">{{ m['dob'] | age }} yrs · {{ m['height_cm'] }} cm · {{ m['hair'] }} hair · {{ m['experience'] }} · {{ m['area'] }}</p>
+    <p class="mut small">{{ m['email'] }}</p>
+    <p class="mut small">Social: {{ m['social'] or '—' }}</p>
+    <p class="mut small">Profile id {{ m['uid'] }}</p>
+    <div class="thumb-row">
+      {% for p in photos if p['owner_id'] == m['uid'] %}
+        <img src="{{ url_for('files.serve', file_id=p['id']) }}" width="80" alt="Portfolio photo">
+      {% endfor %}
+    </div>
+    <div class="row">
+      <form method="post" action="{{ url_for('admin.decide', kind='model', item_id=m['uid'], decision='approved') }}">
+        {{ csrf_input() }}<button class="btn go">Approve model</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.decide', kind='model', item_id=m['uid'], decision='rejected') }}">
+        {{ csrf_input() }}<button class="btn">Reject</button>
+      </form>
+    </div>
+  </div>
+{% else %}<p class="mut">No models waiting.</p>{% endfor %}
+
+<h3>Agencies <span class="mut small">{{ agencies | length }}</span></h3>
+{% for a in agencies %}
+  <div class="box">
+    <h3>{{ a['name'] }}</h3>
+    <p class="mut small">{{ a['email'] }} · {{ a['reg_number'] }}</p>
+    <p class="mut">{{ a['website'] or '—' }} · {{ a['social'] or '—' }}</p>
+    <p class="mut">Contact: {{ a['contact_person'] }}</p>
+    {% if a['proof_file_id'] %}<p><a href="{{ url_for('files.serve', file_id=a['proof_file_id']) }}">Open proof document (admin only)</a></p>{% endif %}
+    <div class="row">
+      <form method="post" action="{{ url_for('admin.decide', kind='agency', item_id=a['uid'], decision='approved') }}">
+        {{ csrf_input() }}<button class="btn go">Approve agency</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.decide', kind='agency', item_id=a['uid'], decision='rejected') }}">
+        {{ csrf_input() }}<button class="btn">Reject</button>
+      </form>
+    </div>
+  </div>
+{% else %}<p class="mut">No agencies waiting.</p>{% endfor %}
+
+<h3>New photos <span class="mut small">{{ photos | length }}</span></h3>
+{% for p in photos %}
+  <div class="box">
+    <img src="{{ url_for('files.serve', file_id=p['id']) }}" width="120" alt="New portfolio photo">
+    <p class="mut small">{{ p['owner_name'] }} · uploaded</p>
+    <div class="row">
+      <form method="post" action="{{ url_for('admin.decide', kind='photo', item_id=p['id'], decision='approved') }}">
+        {{ csrf_input() }}<button class="btn go">Approve photo</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.decide', kind='photo', item_id=p['id'], decision='rejected') }}">
+        {{ csrf_input() }}<button class="btn">Reject photo</button>
+      </form>
+    </div>
+  </div>
+{% else %}<p class="mut">No new photos waiting.</p>{% endfor %}
+
+<h3>Casting calls <span class="mut small">{{ calls | length }}</span></h3>
+{% for c in calls %}
+  <div class="box">
+    <h3>{{ c['title'] }}</h3>
+    <p class="mut">{{ c['agency_name'] }} · {{ c['shoot_date'] }} at {{ c['shoot_time'] }}, {{ c['area'] }}</p>
+    <p class="mut">Venue: {{ c['venue'] }} · Lead: {{ c['lead'] }} · Needs {{ c['needed'] }} · Apply by {{ c['last_date'] }}</p>
+    <p><b>{{ c['pay'] }}</b></p>
+    <div class="row">
+      <form method="post" action="{{ url_for('admin.decide', kind='call', item_id=c['id'], decision='approved') }}">
+        {{ csrf_input() }}<button class="btn go">Approve call</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.decide', kind='call', item_id=c['id'], decision='rejected') }}">
+        {{ csrf_input() }}<button class="btn">Reject</button>
+      </form>
+    </div>
+  </div>
+{% else %}<p class="mut">No casting calls waiting.</p>{% endfor %}
+
+<h3>Reports <span class="mut small">{{ reports | length }}</span></h3>
+{% for r in reports %}
+  <div class="box">
+    <p><b>{{ r['target_name'] }}</b> reported by {{ r['reporter_name'] }} — {{ r['reason'] }}</p>
+    {% if r['details'] %}<p class="mut">{{ r['details'] }}</p>{% endif %}
+    <p><a href="{{ url_for('chat.threads') }}">View conversations</a></p>
+    <div class="row">
+      <form method="post" action="{{ url_for('report.ban', user_id=r['target_id']) }}">
+        {{ csrf_input() }}<button class="btn go">Ban user</button>
+      </form>
+      <form method="post" action="{{ url_for('report.resolve', report_id=r['id']) }}">
+        {{ csrf_input() }}<button class="btn">Resolve</button>
+      </form>
+    </div>
+  </div>
+{% else %}<p class="mut">No open reports.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Castling{% endblock %} · Hyderabad casting network</title>
+<meta name="description" content="Castling connects models and verified agencies in Hyderabad. Free, 18+ only.">
+<meta name="theme-color" content="#2b3bd6">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+</script>
+</head><body>
+<main>
+  <header class="top">
+    <a class="brand" href="{{ url_for('main.home') }}">CASTLING<span class="dot">.</span></a>
+    <div class="top-actions">
+      <button type="button" id="theme-toggle" class="ghost" aria-label="Toggle dark mode" title="Dark mode">◐</button>
+      {% if user %}
+        <span class="who">{{ user['name'] or user['email'] }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          {{ csrf_input() }}
+          <button class="ghost">Log out</button>
+        </form>
+      {% else %}
+        <a class="ghost" href="{{ url_for('auth.login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if user and user['role'] %}
+  <nav class="tabs" aria-label="Main navigation">
+    <a class="{% if request.endpoint == 'main.dashboard' %}on{% endif %}" href="{{ url_for('main.dashboard') }}">Home</a>
+    {% if user['role'] == 'admin' %}
+      <a class="{% if request.endpoint == 'admin.review' %}on{% endif %}" href="{{ url_for('admin.review') }}">Approvals</a>
+    {% elif user['role'] == 'model' %}
+      <a class="{% if request.endpoint == 'cast.board' %}on{% endif %}" href="{{ url_for('cast.board') }}">Castings</a>
+      <a class="{% if request.endpoint == 'chat.threads' %}on{% endif %}" href="{{ url_for('chat.threads') }}">Messages</a>
+      <a class="{% if request.endpoint == 'profile.view' %}on{% endif %}" href="{{ url_for('profile.view') }}">Profile</a>
+      <a class="{% if request.endpoint == 'profile.setup' %}on{% endif %}" href="{{ url_for('profile.setup') }}">Edit profile</a>
+    {% elif user['role'] == 'agency' %}
+      <a class="{% if request.endpoint == 'cast.board' %}on{% endif %}" href="{{ url_for('cast.board') }}">Castings</a>
+      <a class="{% if request.endpoint == 'cast.new_call' %}on{% endif %}" href="{{ url_for('cast.new_call') }}">Post</a>
+      <a class="{% if request.endpoint == 'cast.applicants' %}on{% endif %}" href="{{ applicants_href }}">Applicants</a>
+      <a class="{% if request.endpoint == 'chat.threads' %}on{% endif %}" href="{{ url_for('chat.threads') }}">Messages</a>
+      <a class="{% if request.endpoint == 'profile.view' %}on{% endif %}" href="{{ url_for('profile.view') }}">Profile</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <div id="content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer class="foot">
+    <a href="{{ url_for('main.legal') }}">Terms &amp; Privacy</a>
+    {% if user and user['role'] in ['model', 'agency'] %}<a href="{{ url_for('account.delete') }}">Delete account</a>{% endif %}
+    {% if chai_link %}<a href="{{ chai_link }}" rel="noopener noreferrer">Buy me a chai</a>{% endif %}
+    <span class="mut">Free to use · 18+ · Hyderabad</span>
+  </footer>
+</main>
+</body></html>

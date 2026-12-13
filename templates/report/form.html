@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Report a user{% endblock %}
+{% block content %}
+<h2>REPORT</h2>
+<p class="mut">Reporting <b>{{ target['name'] }}</b>. The admin team reviews every report.</p>
+<form method="post" action="{{ url_for('report.create', target_id=target['id']) }}">
+  {{ csrf_input() }}
+  <label>Reason
+    <select name="reason" required>{% for r in reasons %}<option>{{ r }}</option>{% endfor %}</select>
+  </label>
+  <label>Details (optional)
+    <textarea name="details" rows="3" maxlength="1000"></textarea>
+  </label>
+  <button class="btn go">Send report</button>
+</form>
+{% endblock %}

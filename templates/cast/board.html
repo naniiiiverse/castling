@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Casting calls{% endblock %}
+{% block content %}
+<h2>CASTING CALLS</h2>
+{% if user['role'] == 'model' %}
+  <p class="mut">{{ weekly_used }} of 5 applications used in the last 7 days.</p>
+  <p class="mut small">Your exact venue appears only after an agency shortlists or selects you.</p>
+{% endif %}
+
+{% for c in calls %}
+  <div class="box">
+    <h3>{{ c['title'] }}</h3>
+    <p class="mut">{{ c['agency_name'] }}</p>
+    <p class="mut">{{ c['shoot_date'] }} at {{ c['shoot_time'] }}, {{ c['area'] }}. In charge: {{ c['lead'] }}. Needs {{ c['needed'] }}. Apply by {{ c['last_date'] }}.</p>
+    <p><b>{{ c['pay'] }}</b></p>
+
+    {% set application = my_apps.get(c['id']) %}
+    {% if user['role'] == 'model' %}
+      {% if application %}
+        <p>Your status: <b>{{ application['status'] }}</b></p>
+        {% if application['status'] in ['shortlisted', 'selected'] %}
+          <p>Venue: <b>{{ c['venue'] }}</b></p>
+        {% endif %}
+        {% if application['status'] == 'applied' %}
+          <form method="post" action="{{ url_for('cast.withdraw', app_id=application['id']) }}">
+            {{ csrf_input() }}<button class="ghost">Withdraw application</button>
+          </form>
+        {% endif %}
+      {% elif user['status'] != 'approved' %}
+        <p class="mut">You can apply once your profile is approved.</p>
+      {% elif c['last_date'] < today %}
+        <p class="mut">Closed</p>
+      {% elif weekly_used >= 5 %}
+        <p class="mut">Weekly limit reached.</p>
+      {% else %}
+        <form method="post" action="{{ url_for('cast.apply', call_id=c['id']) }}">
+          {{ csrf_input() }}<button class="btn go">Apply</button>
+        </form>
+      {% endif %}
+    {% elif user['role'] == 'agency' and c['agency_id'] == user['id'] %}
+      <p><a href="{{ url_for('cast.applicants', call_id=c['id']) }}">View applicants →</a></p>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="mut">No approved casting calls yet.</p>
+{% endfor %}
+{% endblock %}
