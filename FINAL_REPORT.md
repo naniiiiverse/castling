@@ -56,16 +56,20 @@ CSS serves Anton/Manrope and bubble styles, `/sw.js` = 200. All local QA suites 
 - Commit `6ef1df217585ec04fa4bdcac513df02ca8b181c6` deployed; local QA suites all pass;
   live checks confirm Poppins, new hero, `/login` still 302 to Google.
 
-**Sign-in investigation:** Render logs show successful `/auth/callback` → `/dashboard` flows,
-and clicking the live homepage button in a test browser correctly navigated to
-`accounts.google.com`. The owner reports the button just stays on the homepage, which points
-to a stale cached page/PWA on their device, not the server. Fixes applied: service-worker
-cache bumped to `castling-v2` (forces refresh of cached shell) and `target="_top"` added to
-both login links (breaks out of embedded/PWA contexts). Commit `6e9ae54` deployed; live
-`/login` still 302s to Google.
+**Sign-in / cache investigation:** Render logs show successful `/auth/callback` → `/dashboard`
+flows, and clicking the live homepage button in a test browser navigated to
+`accounts.google.com`. The owner confirmed the problem was browser cache. Automatic
+cache-busting is now in place (commit `ddc9414`):
 
-If it still fails, the owner should open `https://castling-dyiw.onrender.com/login` directly
-in the address bar and report the browser/device used.
+- Static files are hashed at startup; CSS/JS/icons get `?v=<hash>` and the service worker is
+  registered as `/sw.js?v=<hash>`.
+- The service worker names its cache from that version and deletes all older caches on
+  activation, so each deploy gets a fresh shell automatically.
+- HTML responses send `Cache-Control: no-cache, must-revalidate`.
+- Emergency manual reset endpoint: `/clearcache` (unregisters SW, deletes caches, returns home).
+
+Live verification: home 200 with versioned assets and no-cache header, SW uses dynamic version,
+`/clearcache` 200, `/login` 302 → Google.
 
 ## Next session checklist
 

@@ -8,7 +8,7 @@ import json
 import os
 from datetime import date, datetime
 
-from flask import Flask, g, render_template, send_from_directory, url_for
+from flask import Flask, g, render_template, request, send_from_directory, url_for
 
 from auth import init_oauth, set_current_user
 from config import Config
@@ -25,21 +25,21 @@ from routes.report_routes import bp as report_bp
 from security import check_csrf, csrf_input
 
 
-def _asset_version(static_folder):
-    """Hash our static files so a new deploy always busts browser/SW caches."""
+def _asset_version(app):
+    """Hash templates and static files so any deploy busts browser/SW caches."""
     digest = hashlib.sha1()
-    for rel in ("css/style.css", "js/theme.js", "js/upload.js", "icons/icon.svg", "sw.js"):
-        path = os.path.join(static_folder, rel)
-        if os.path.exists(path):
-            with open(path, "rb") as handle:
-                digest.update(handle.read())
+    for folder in (app.static_folder, os.path.join(app.root_path, "templates")):
+        for _root, _dirs, names in os.walk(folder):
+            for name in sorted(names):
+                with open(os.path.join(_root, name), "rb") as handle:
+                    digest.update(handle.read())
     return digest.hexdigest()[:10]
 
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
-    version = _asset_version(app.static_folder)
+    version = _asset_version(app)
 
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
     os.makedirs(app.config["UPLOAD_DIR"], exist_ok=True)
@@ -71,6 +71,7 @@ def create_app():
             "grievance_name": app.config["GRIEVANCE_NAME"],
             "grievance_email": app.config["GRIEVANCE_EMAIL"],
             "asset_version": version,
+            "canonical_url": request.url_root.rstrip("/") + request.path,
         }
 
     @app.after_request
@@ -96,6 +97,24 @@ def create_app():
   location.replace('/');
 })();
 </script></body></html>"""
+
+    @app.get("/robots.txt")
+    def robots():
+        root = request.url_root.rstrip("/")
+        body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /messages\nDisallow: /account\n\nSitemap: %s/sitemap.xml\n" % root
+        return app.response_class(body, mimetype="text/plain")
+
+    @app.get("/sitemap.xml")
+    def sitemap():
+        root = request.url_root.rstrip("/")
+        pages = [("/", "1.0", "daily"), ("/legal", "0.6", "monthly")]
+        urls = "".join(
+            "<url><loc>%s%s</loc><changefreq>%s</changefreq><priority>%s</priority></url>"
+            % (root, path, freq, priority)
+            for path, priority, freq in pages
+        )
+        body = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>' % urls
+        return app.response_class(body, mimetype="application/xml")
 
     @app.get("/manifest.webmanifest")
     def manifest():
