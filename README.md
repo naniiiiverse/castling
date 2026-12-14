@@ -80,6 +80,18 @@ flask --app app run
 
 Database and uploads go to `./data` (git-ignored). Nothing here is required to use the hosted app.
 
+## SEO
+
+Live pages include canonical URLs, meta/OG/Twitter tags, JSON-LD `WebSite` markup, a
+versioned favicon/PWA icon, `robots.txt` and `sitemap.xml`. Private routes (`/admin`,
+`/messages`, `/account`) are disallowed in `robots.txt`.
+
+## Android app (optional)
+
+The PWA installs free from Chrome. A ready-to-build WebView project lives in `android/` —
+open it in Android Studio (free) and use **Build → Build APK(s)** to get a sideloadable APK.
+See `android/README.md`. No Play Store fee is involved.
+
 ## Roles and rules
 
 - **Model**: profile with DOB (server blocks under-18), height, hair, experience, languages,
