@@ -33,7 +33,7 @@ if ('serviceWorker' in navigator) {
           <button class="ghost">Log out</button>
         </form>
       {% else %}
-        <a class="ghost" href="{{ url_for('auth.login') }}">Log in</a>
+        <a class="ghost" href="{{ url_for('auth.login') }}" target="_top">Log in</a>
       {% endif %}
     </div>
   </header>

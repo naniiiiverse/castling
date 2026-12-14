@@ -1,6 +1,6 @@
 /* Castling service worker: offline app shell only.
    Private/authenticated routes are never cached. */
-var CACHE = 'castling-v1';
+var CACHE = 'castling-v2';
 var SHELL = [
   '/', '/legal', '/manifest.webmanifest',
   '/static/css/style.css', '/static/js/theme.js', '/static/js/upload.js',

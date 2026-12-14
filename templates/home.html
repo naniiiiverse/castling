@@ -8,7 +8,7 @@
   {% if user %}
     <a class="btn go" href="{{ url_for('main.dashboard') }}">Go to your dashboard</a>
   {% else %}
-    <a class="btn go" href="{{ url_for('auth.login') }}">Continue with Google</a>
+    <a class="btn go" href="{{ url_for('auth.login') }}" target="_top">Continue with Google</a>
   {% endif %}
   <p class="mut small">One account, one role. Models are never charged. 18+ only.</p>
 </section>

@@ -46,6 +46,21 @@ Latest commit: `9cf594b296bd2e7e95472f86dca42fc344d93d92` on `main`; deploy reac
 Live verification: home has no "photographers"/"For models" text, legal says "as soon as possible",
 CSS serves Anton/Manrope and bubble styles, `/sw.js` = 200. All local QA suites still pass.
 
+## Latest changes (deployed)
+
+- Font changed to **Poppins** everywhere (primary), with plain `sans-serif` fallback.
+- Homepage duplicate logo removed: header keeps the single `CASTLING.` brand; hero now reads
+  "NEW FACES. REAL CASTINGS."
+- Google sign-in failures now show a friendly retry screen (`auth_error.html`) instead of a
+  blank 500 page; OAuth callback errors are logged.
+- Commit `6ef1df217585ec04fa4bdcac513df02ca8b181c6` deployed; local QA suites all pass;
+  live checks confirm Poppins, new hero, `/login` still 302 to Google.
+
+**Open question:** the owner reports Google sign-in not working. Render logs show successful
+`/auth/callback` → `/dashboard` flows earlier today, so the failure is likely on Google's
+consent screen (unverified app / test-user restriction) or a Google-side error before the
+callback. Exact error text from the owner is needed.
+
 ## Next session checklist
 
 1. **Owner tests Google sign-in in Brave** (steps below). I cannot do this: the automated
