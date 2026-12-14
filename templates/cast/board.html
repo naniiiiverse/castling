@@ -13,6 +13,7 @@
     <p class="mut">{{ c['agency_name'] }}</p>
     <p class="mut">{{ c['shoot_date'] }} at {{ c['shoot_time'] }}, {{ c['area'] }}. In charge: {{ c['lead'] }}. Needs {{ c['needed'] }}. Apply by {{ c['last_date'] }}.</p>
     <p><b>{{ c['pay'] }}</b></p>
+    <p><a class="mut small" href="{{ url_for('report.call_form', call_id=c['id']) }}">Report this call</a></p>
 
     {% set application = my_apps.get(c['id']) %}
     {% if user['role'] == 'model' %}

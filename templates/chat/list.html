@@ -6,67 +6,111 @@
   <p class="alert">Safety: never pay for a casting. Meet at a verified studio and tell someone where you are going.</p>
 {% endif %}
 
-<div class="grid">
-  {% for item in items %}
-    <a class="box" href="{{ url_for('chat.threads', thread_id=item['id']) }}">
-      <b>{{ item['other'] }}</b>
-      <p class="mut small">{{ item['last'] or 'No messages yet.' }}</p>
-    </a>
-  {% else %}
-    <p class="mut">
-      {% if user['role'] == 'model' %}Agencies message first. Apply to a call and wait to hear back.
-      {% elif user['role'] == 'agency' %}Open an applicant and tap Message.
-      {% else %}No conversations yet.{% endif %}
-    </p>
-  {% endfor %}
+<div class="chat-layout">
+  <aside class="inbox">
+    {% for item in items %}
+      <a class="inbox-item {% if item['active'] %}on{% endif %}" href="{{ url_for('chat.threads', thread_id=item['id']) }}">
+        <span class="avatar">{{ (item['other'] or '?')[0] | upper }}</span>
+        <span class="inbox-text">
+          <b>{{ item['other'] }}</b>
+          <small>{{ item['last'] or 'No messages yet.' }}</small>
+        </span>
+      </a>
+    {% else %}
+      <p class="mut small">
+        {% if user['role'] == 'model' %}Agencies message first. Apply to a call and wait to hear back.
+        {% elif user['role'] == 'agency' %}Open an applicant and tap Message.
+        {% else %}No conversations yet.{% endif %}
+      </p>
+    {% endfor %}
+  </aside>
+
+  <section class="thread">
+    {% if active %}
+      <header class="thread-head">
+        <a class="back" href="{{ url_for('chat.threads') }}" aria-label="All conversations">←</a>
+        <span class="avatar">{{ (active_other['name'] or '?')[0] | upper }}</span>
+        <b>{{ active_other['name'] }}</b>
+        {% if active_other['id'] and user['role'] != 'admin' %}
+          <a class="report-link" href="{{ url_for('report.form', target_id=active_other['id']) }}">Report</a>
+        {% endif %}
+      </header>
+
+      <div id="msgs" class="bubbles">
+        {% for m in messages %}
+          <div class="bubble-row {% if m['sender_id'] == user['id'] %}mine{% else %}theirs{% endif %}">
+            {% if m['sender_id'] != user['id'] %}
+              <span class="avatar small">{{ (m['sender_name'] or '?')[0] | upper }}</span>
+            {% endif %}
+            <div class="bubble">
+              {% if m['sender_id'] != user['id'] %}<span class="sender">{{ m['sender_name'] }}</span>{% endif %}
+              {{ m['body'] }}
+              <span class="time">{{ m['created_at'] | shorttime }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if user['role'] in ['model', 'agency'] %}
+        <form method="post" action="{{ url_for('chat.send', thread_id=active) }}" class="composer">
+          {{ csrf_input() }}
+          <input name="body" maxlength="2000" required placeholder="Message…" autocomplete="off">
+          <button class="btn go" aria-label="Send">➤</button>
+        </form>
+      {% endif %}
+      <p class="mut small">Messages update automatically.</p>
+    {% else %}
+      <div class="empty">Select a conversation</div>
+    {% endif %}
+  </section>
 </div>
 
 {% if active %}
-  <div class="box">
-    <div id="msgs">
-      {% for m in messages %}
-        <div class="msg"><b>{{ m['sender_name'] }}:</b> {{ m['body'] }}</div>
-      {% endfor %}
-    </div>
-    {% if user['role'] in ['model', 'agency'] %}
-      <form method="post" action="{{ url_for('chat.send', thread_id=active) }}">
-        {{ csrf_input() }}
-        <input name="body" maxlength="2000" required placeholder="Write a message">
-        <button class="btn go">Send</button>
-      </form>
-    {% endif %}
-    {% set other_id = items|selectattr('id','equalto',active)|first %}
-    {% if other_id and user['role'] != 'admin' %}
-      <p><a class="mut small" href="{{ url_for('report.form', target_id=other_id['target_id']) }}">Report this user</a></p>
-    {% endif %}
-    <p class="mut small">Messages update automatically.</p>
-  </div>
-  <script>
-  (function () {
-    var box = document.getElementById('msgs');
-    if (!box) return;
-    var url = '{{ url_for('chat.poll', thread_id=active) }}';
-    var last = {{ (messages[-1]['id'] if messages else 0) | tojson }};
-    async function poll() {
-      try {
-        var res = await fetch(url + '?after=' + last);
-        if (!res.ok) return;
-        var data = await res.json();
-        data.messages.forEach(function (m) {
-          var row = document.createElement('div');
-          row.className = 'msg';
-          var name = document.createElement('b');
-          name.textContent = m.sender + ': ';
-          row.appendChild(name);
-          row.appendChild(document.createTextNode(m.body));
-          box.appendChild(row);
-          last = m.id;
-        });
-        if (data.messages.length) box.scrollTop = box.scrollHeight;
-      } catch (err) {}
+<script>
+(function () {
+  var box = document.getElementById('msgs');
+  if (!box) return;
+  var url = '{{ url_for('chat.poll', thread_id=active) }}';
+  var last = {{ (messages[-1]['id'] if messages else 0) | tojson }};
+  function add(m) {
+    var row = document.createElement('div');
+    row.className = 'bubble-row ' + (m.mine ? 'mine' : 'theirs');
+    if (!m.mine) {
+      var av = document.createElement('span');
+      av.className = 'avatar small';
+      av.textContent = (m.sender || '?').charAt(0).toUpperCase();
+      row.appendChild(av);
     }
-    setInterval(poll, 4000);
-  })();
-  </script>
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (!m.mine) {
+      var name = document.createElement('span');
+      name.className = 'sender';
+      name.textContent = m.sender;
+      bubble.appendChild(name);
+    }
+    bubble.appendChild(document.createTextNode(m.body));
+    var time = document.createElement('span');
+    time.className = 'time';
+    if (m.at) {
+      var d = new Date(Number(m.at) * 1000);
+      if (!isNaN(d.getTime())) time.textContent = d.toTimeString().slice(0, 5);
+    }
+    bubble.appendChild(time);
+    row.appendChild(bubble);
+    box.appendChild(row);
+  }
+  async function poll() {
+    try {
+      var res = await fetch(url + '?after=' + last);
+      if (!res.ok) return;
+      var data = await res.json();
+      data.messages.forEach(function (m) { add(m); last = m.id; });
+      if (data.messages.length) box.scrollTop = box.scrollHeight;
+    } catch (err) {}
+  }
+  setInterval(poll, 4000);
+})();
+</script>
 {% endif %}
 {% endblock %}

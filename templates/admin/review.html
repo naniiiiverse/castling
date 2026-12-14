@@ -84,6 +84,9 @@
 {% for r in reports %}
   <div class="box">
     <p><b>{{ r['target_name'] }}</b> reported by {{ r['reporter_name'] }} — {{ r['reason'] }}</p>
+    {% if r['target_type'] == 'call' %}
+      <p class="mut">Casting call: {{ r['call_title'] or 'removed' }}</p>
+    {% endif %}
     {% if r['details'] %}<p class="mut">{{ r['details'] }}</p>{% endif %}
     <p><a href="{{ url_for('chat.threads') }}">View conversations</a></p>
     <div class="row">

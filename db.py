@@ -120,6 +120,8 @@ CREATE TABLE IF NOT EXISTS reports (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   reporter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   target_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  target_type TEXT NOT NULL DEFAULT 'user',
+  call_id     INTEGER REFERENCES casting_calls(id) ON DELETE CASCADE,
   reason      TEXT NOT NULL,
   details     TEXT NOT NULL DEFAULT '',
   created_at  INTEGER NOT NULL,
@@ -153,6 +155,12 @@ def init_db(app):
     os.makedirs(app.config["UPLOAD_DIR"], exist_ok=True)
     conn = sqlite3.connect(app.config["DATABASE"])
     conn.executescript(SCHEMA)
+    # Lightweight migrations for databases created by earlier versions.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(reports)")}
+    if "target_type" not in columns:
+        conn.execute("ALTER TABLE reports ADD COLUMN target_type TEXT NOT NULL DEFAULT 'user'")
+    if "call_id" not in columns:
+        conn.execute("ALTER TABLE reports ADD COLUMN call_id INTEGER")
     conn.commit()
     conn.close()
 

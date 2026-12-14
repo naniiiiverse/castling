@@ -5,7 +5,7 @@ Run in prod:  gunicorn "app:create_app()" --bind 0.0.0.0:$PORT
 """
 import json
 import os
-from datetime import date
+from datetime import date, datetime
 
 from flask import Flask, g, render_template, send_from_directory, url_for
 
@@ -74,6 +74,13 @@ def create_app():
         response.headers["Service-Worker-Allowed"] = "/"
         response.headers["Cache-Control"] = "no-cache"
         return response
+
+    @app.template_filter("shorttime")
+    def shorttime_filter(value):
+        try:
+            return datetime.fromtimestamp(int(value)).strftime("%H:%M")
+        except (TypeError, ValueError, OSError, OverflowError):
+            return ""
 
     @app.template_filter("fromjson")
     def fromjson_filter(value):

@@ -111,6 +111,7 @@ def _model_setup():
                 "video_url=excluded.video_url, intro=excluded.intro, submitted_at=excluded.submitted_at",
                 (g.user["id"],) + values,
             )
+            run("UPDATE users SET name = ? WHERE id = ?", (f["name"].strip(), g.user["id"]))
             return redirect(url_for("profile.view"))
 
     existing_photos = all_rows(

@@ -78,14 +78,24 @@ def threads(thread_id=None):
         })
 
     messages = []
+    active_other = None
     if thread_id is not None:
-        _thread(thread_id)
+        thread = _thread(thread_id)
+        if user["role"] == "admin":
+            active_other = {"name": "Agency ↔ model", "id": None}
+        else:
+            other_id = thread["model_id"] if user["role"] == "agency" else thread["agency_id"]
+            other_row = one("SELECT id, name FROM users WHERE id = ?", (other_id,))
+            active_other = {"name": other_row["name"] if other_row else "Unknown", "id": other_id}
         messages = all_rows(
             "SELECT m.*, u.name AS sender_name FROM messages m "
             "JOIN users u ON u.id = m.sender_id WHERE m.thread_id = ? ORDER BY m.id",
             (thread_id,),
         )
-    return render_template("chat/list.html", items=items, messages=messages, active=thread_id)
+    return render_template(
+        "chat/list.html", items=items, messages=messages,
+        active=thread_id, active_other=active_other,
+    )
 
 
 @bp.get("/messages/<int:thread_id>/poll")
@@ -107,6 +117,7 @@ def poll(thread_id):
             "id": row["id"],
             "sender": row["sender_name"],
             "body": row["body"],
+            "at": row["created_at"],
             "mine": row["sender_id"] == g.user["id"],
         }
         for row in rows

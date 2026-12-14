@@ -12,7 +12,7 @@ everything runs in the cloud; your laptop and phone only need a browser.
 |---|---|---|
 | Flask, Jinja, SQLite, Authlib, requests, python-dotenv, gunicorn | Free (open source) | No licences, no seat limits. |
 | Google OAuth sign-in | Free | No credit card needed on Google Cloud. |
-| Google Fonts (Big Shoulders Display, Figtree) | Free (SIL OFL) | Self-hostable for fully offline use. |
+| Google Fonts (Anton, Manrope) | Free (SIL OFL) | Self-hostable for fully offline use. |
 | PWA + vanilla JS | Free | Install on Android/iOS straight from the browser. |
 | "Buy me a chai" UPI link | Free | Optional; leave `CHAI_UPI_LINK` blank to hide it. |
 | **GitHub** | Free | Public/private repos both free. Code home + auto-deploy. |

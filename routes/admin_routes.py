@@ -30,8 +30,10 @@ def review():
         "JOIN users u ON u.id = c.agency_id WHERE c.status = 'pending' ORDER BY c.id"
     )
     reports = all_rows(
-        "SELECT r.*, u.name AS reporter_name, t.name AS target_name FROM reports r "
+        "SELECT r.*, u.name AS reporter_name, t.name AS target_name, c.title AS call_title "
+        "FROM reports r "
         "JOIN users u ON u.id = r.reporter_id JOIN users t ON t.id = r.target_id "
+        "LEFT JOIN casting_calls c ON c.id = r.call_id "
         "WHERE r.resolved = 0 ORDER BY r.id DESC"
     )
     return render_template(

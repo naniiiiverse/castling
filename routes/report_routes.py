@@ -9,6 +9,8 @@ bp = Blueprint("report", __name__)
 
 REASONS = ["Fake profile", "Fake casting or scam", "Harassment", "Nudity or explicit content",
            "Impersonation", "Asked for money", "Other"]
+CALL_REASONS = ["Fake casting or scam", "Asked for money", "Wrong or unsafe venue",
+                "Harassment", "Other"]
 
 
 @bp.post("/report/<int:target_id>")
@@ -23,12 +25,45 @@ def create(target_id):
     details = (request.form.get("details") or "").strip()[:1000]
     enforce_rate("report:%s" % g.user["id"], 10, 3600)
     run(
-        "INSERT INTO reports(reporter_id, target_id, reason, details, created_at) "
-        "VALUES(?, ?, ?, ?, strftime('%s','now'))",
+        "INSERT INTO reports(reporter_id, target_id, target_type, reason, details, created_at) "
+        "VALUES(?, ?, 'user', ?, ?, strftime('%s','now'))",
         (g.user["id"], target_id, reason, details),
     )
     flash("Report sent to the admin team.")
     return redirect(url_for("main.dashboard"))
+
+
+@bp.get("/report/call/<int:call_id>")
+@login_required
+def call_form(call_id):
+    call = one(
+        "SELECT c.id, c.title, c.agency_id, u.name AS agency_name FROM casting_calls c "
+        "JOIN users u ON u.id = c.agency_id WHERE c.id = ?",
+        (call_id,),
+    )
+    if call is None:
+        abort(404)
+    return render_template("report/call_form.html", call=call, reasons=CALL_REASONS)
+
+
+@bp.post("/report/call/<int:call_id>")
+@login_required
+def create_call_report(call_id):
+    call = one("SELECT id, agency_id FROM casting_calls WHERE id = ?", (call_id,))
+    if call is None:
+        abort(404)
+    reason = request.form.get("reason", "")
+    if reason not in CALL_REASONS:
+        abort(400, "Choose a report reason.")
+    details = (request.form.get("details") or "").strip()[:1000]
+    enforce_rate("report:%s" % g.user["id"], 10, 3600)
+    run(
+        "INSERT INTO reports(reporter_id, target_id, target_type, call_id, reason, details, created_at) "
+        "VALUES(?, ?, 'call', ?, ?, ?, strftime('%s','now'))",
+        (g.user["id"], call["agency_id"], call_id, reason, details),
+    )
+    flash("Casting call reported to the admin team.")
+    return redirect(url_for("cast.board"))
 
 
 @bp.get("/report/<int:target_id>")
