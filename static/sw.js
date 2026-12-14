@@ -1,10 +1,15 @@
 /* Castling service worker: offline app shell only.
    Private/authenticated routes are never cached. */
-var CACHE = 'castling-v2';
+/* The registration URL carries ?v=<asset hash>, so every deploy creates a
+   fresh cache and the activate handler below deletes all older ones. */
+var VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
+var CACHE = 'castling-' + VERSION;
 var SHELL = [
   '/', '/legal', '/manifest.webmanifest',
-  '/static/css/style.css', '/static/js/theme.js', '/static/js/upload.js',
-  '/static/icons/icon.svg'
+  '/static/css/style.css?v=' + VERSION,
+  '/static/js/theme.js?v=' + VERSION,
+  '/static/js/upload.js?v=' + VERSION,
+  '/static/icons/icon.svg?v=' + VERSION
 ];
 
 self.addEventListener('install', function (event) {

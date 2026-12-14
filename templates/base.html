@@ -6,17 +6,17 @@
 <meta name="description" content="Castling connects models and verified agencies in Hyderabad. Free, 18+ only.">
 <meta name="theme-color" content="#2b3bd6">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="icon" href="{{ url_for('static', filename='icons/icon.svg', v=asset_version) }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png', v=asset_version) }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-<script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
+<script src="{{ url_for('static', filename='js/theme.js', v=asset_version) }}" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js').catch(function () {});
+    navigator.serviceWorker.register('/sw.js?v={{ asset_version }}').catch(function () {});
   });
 }
 </script>

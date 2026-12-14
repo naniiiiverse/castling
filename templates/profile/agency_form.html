@@ -42,5 +42,5 @@
 
   <button class="btn go">Send for approval</button>
 </form>
-<script src="{{ url_for('static', filename='js/upload.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/upload.js', v=asset_version) }}" defer></script>
 {% endblock %}

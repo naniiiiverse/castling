@@ -3,6 +3,7 @@
 Run locally:  flask --app app run
 Run in prod:  gunicorn "app:create_app()" --bind 0.0.0.0:$PORT
 """
+import hashlib
 import json
 import os
 from datetime import date, datetime
@@ -24,9 +25,21 @@ from routes.report_routes import bp as report_bp
 from security import check_csrf, csrf_input
 
 
+def _asset_version(static_folder):
+    """Hash our static files so a new deploy always busts browser/SW caches."""
+    digest = hashlib.sha1()
+    for rel in ("css/style.css", "js/theme.js", "js/upload.js", "icons/icon.svg", "sw.js"):
+        path = os.path.join(static_folder, rel)
+        if os.path.exists(path):
+            with open(path, "rb") as handle:
+                digest.update(handle.read())
+    return digest.hexdigest()[:10]
+
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    version = _asset_version(app.static_folder)
 
     os.makedirs(app.config["DATA_DIR"], exist_ok=True)
     os.makedirs(app.config["UPLOAD_DIR"], exist_ok=True)
@@ -57,7 +70,32 @@ def create_app():
             "effective_date": app.config["EFFECTIVE_DATE"],
             "grievance_name": app.config["GRIEVANCE_NAME"],
             "grievance_email": app.config["GRIEVANCE_EMAIL"],
+            "asset_version": version,
         }
+
+    @app.after_request
+    def no_cache_html(response):
+        if response.mimetype == "text/html":
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
+        return response
+
+    @app.get("/clearcache")
+    def clearcache():
+        return """<!doctype html><html><head><meta charset="utf-8">
+<title>Refreshing Castling…</title></head><body><p>Refreshing Castling…</p>
+<script>
+(async function () {
+  if ('caches' in window) {
+    var keys = await caches.keys();
+    await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+  }
+  if ('serviceWorker' in navigator) {
+    var regs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(regs.map(function (r) { return r.unregister(); }));
+  }
+  location.replace('/');
+})();
+</script></body></html>"""
 
     @app.get("/manifest.webmanifest")
     def manifest():
