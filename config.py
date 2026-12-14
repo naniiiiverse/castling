@@ -42,6 +42,8 @@ class Config:
     PERMANENT_SESSION_LIFETIME = 60 * 60 * 24 * 30
 
     CHAI_UPI_LINK = os.environ.get("CHAI_UPI_LINK", "")
+    GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+    BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
     GRIEVANCE_NAME = os.environ.get("GRIEVANCE_NAME", "Grievance Officer")
     GRIEVANCE_EMAIL = os.environ.get("GRIEVANCE_EMAIL", "")
     EFFECTIVE_DATE = os.environ.get("EFFECTIVE_DATE", "[to be added]")

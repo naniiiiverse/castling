@@ -72,6 +72,8 @@ def create_app():
             "grievance_email": app.config["GRIEVANCE_EMAIL"],
             "asset_version": version,
             "canonical_url": request.url_root.rstrip("/") + request.path,
+            "google_verify": app.config["GOOGLE_SITE_VERIFICATION"],
+            "bing_verify": app.config["BING_SITE_VERIFICATION"],
         }
 
     @app.after_request
@@ -107,7 +109,7 @@ def create_app():
     @app.get("/sitemap.xml")
     def sitemap():
         root = request.url_root.rstrip("/")
-        pages = [("/", "1.0", "daily"), ("/legal", "0.6", "monthly")]
+        pages = [("/", "1.0", "daily"), ("/about", "0.8", "monthly"), ("/legal", "0.6", "monthly")]
         urls = "".join(
             "<url><loc>%s%s</loc><changefreq>%s</changefreq><priority>%s</priority></url>"
             % (root, path, freq, priority)

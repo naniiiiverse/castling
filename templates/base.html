@@ -4,7 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% block title %}Castling{% endblock %} · Hyderabad casting network</title>
 <meta name="description" content="{% block description %}Castling connects models and verified agencies in Hyderabad. Free casting network, 18+ only.{% endblock %}">
-<meta name="keywords" content="casting calls Hyderabad, modelling agencies Hyderabad, model portfolio, casting network, auditions Hyderabad">
+<meta name="keywords" content="castling, modelling agencies Hyderabad, model casting Hyderabad, casting calls Hyderabad, model portfolio, auditions Hyderabad, casting network, modelling agency near me, freshers modelling Hyderabad">
+{% if google_verify %}<meta name="google-site-verification" content="{{ google_verify }}">{% endif %}
+{% if bing_verify %}<meta name="msvalidate.01" content="{{ bing_verify }}">{% endif %}
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Castling">
 <link rel="canonical" href="{{ canonical_url }}">
@@ -19,7 +21,10 @@
 <meta name="twitter:description" content="Free casting network connecting models and verified agencies in Hyderabad.">
 <meta name="twitter:image" content="{{ url_for('static', filename='icons/icon-512.png', v=asset_version, _external=True) }}">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Castling","alternateName":"Castling Hyderabad casting network","url":"{{ canonical_url }}","inLanguage":"en-IN","description":"A free casting network connecting models and verified modelling agencies in Hyderabad.","publisher":{"@type":"Organization","name":"Castling","url":"{{ request.url_root.rstrip('/') }}"}}
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"{{ request.url_root.rstrip('/') }}#org","name":"Castling","url":"{{ request.url_root.rstrip('/') }}","areaServed":{"@type":"City","name":"Hyderabad","containedInPlace":{"@type":"State","name":"Telangana"}},"knowsAbout":["modelling agencies","casting calls","model portfolios","fashion casting","auditions"]},
+ {"@type":"WebSite","@id":"{{ request.url_root.rstrip('/') }}#site","name":"Castling — Hyderabad casting network","alternateName":["Castling","Castling modelling agencies Hyderabad"],"url":"{{ request.url_root.rstrip('/') }}","inLanguage":"en-IN","publisher":{"@id":"{{ request.url_root.rstrip('/') }}#org"},"potentialAction":{"@type":"SearchAction","target":"{{ request.url_root.rstrip('/') }}/castings?q={search_term_string}","query-input":"required name=search_term_string"}}
+]}
 </script>
 <meta name="theme-color" content="#2b3bd6">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -80,6 +85,7 @@ if ('serviceWorker' in navigator) {
   </div>
 
   <footer class="foot">
+    <a href="{{ url_for('main.about') }}">About</a>
     <a href="{{ url_for('main.legal') }}">Terms &amp; Privacy</a>
     {% if user and user['role'] in ['model', 'agency'] %}<a href="{{ url_for('account.delete') }}">Delete account</a>{% endif %}
     {% if chai_link %}<a href="{{ chai_link }}" rel="noopener noreferrer">Buy me a chai</a>{% endif %}

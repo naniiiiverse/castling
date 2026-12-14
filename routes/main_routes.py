@@ -37,6 +37,11 @@ def dashboard():
     return render_template("dashboard.html", stats=stats)
 
 
+@bp.get("/about")
+def about():
+    return render_template("about.html")
+
+
 @bp.get("/legal")
 def legal():
     # Full Terms, Privacy and Grievance Officer copy lands in Phase 5.

@@ -71,6 +71,18 @@ cache-busting is now in place (commit `ddc9414`):
 Live verification: home 200 with versioned assets and no-cache header, SW uses dynamic version,
 `/clearcache` 200, `/login` 302 → Google.
 
+## SEO + Android (last changes)
+
+- SEO added: canonical, meta description/keywords/robots, Open Graph, Twitter card, JSON-LD
+  `WebSite`, `robots.txt` and `sitemap.xml`; private routes disallowed in robots.
+- Asset version now hashes **templates as well as static files**, so every deploy gets a new
+  version and old caches are dropped. Deployed version: `f7bea22d18`.
+- Free emergency reset URL: `/clearcache`.
+- Android: a ready-to-build WebView project is in `android/` (builds a real APK in free
+  Android Studio). A finished `.apk` could not be produced in this environment: Java exists,
+  but there is no Android SDK, Gradle or signing tool. The PWA install remains the zero-build
+  free option. Commit `58506b6` includes these docs/project files.
+
 ## Next session checklist
 
 1. **Owner tests Google sign-in in Brave** (steps below). I cannot do this: the automated
