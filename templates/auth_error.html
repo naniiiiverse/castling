@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sign-in problem{% endblock %}
+{% block content %}
+<h1>SIGN-IN PROBLEM</h1>
+<p class="lede">{{ detail }}</p>
+<p class="mut small">If this keeps happening, make sure the email you use is allowed on the Google consent screen, then try again.</p>
+<div class="row">
+  <a class="btn go" href="{{ url_for('auth.login') }}">Try Google sign-in again</a>
+  <a class="btn" href="{{ url_for('main.home') }}">Back to home</a>
+</div>
+{% endblock %}

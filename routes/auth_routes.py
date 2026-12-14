@@ -18,11 +18,21 @@ def login():
 
 @bp.get("/auth/callback")
 def callback():
-    token = oauth.google.authorize_access_token()
-    profile = token.get("userinfo") or oauth.google.parse_id_token(token)
+    try:
+        token = oauth.google.authorize_access_token()
+        profile = token.get("userinfo") or oauth.google.parse_id_token(token)
+    except Exception:
+        current_app.logger.exception("Google sign-in callback failed")
+        return render_template(
+            "auth_error.html",
+            detail="Google could not complete the sign-in. Please try again.",
+        ), 400
     user = upsert_google_user(profile)
     if user is None:
-        abort(403, "A verified Google email is required to use Castling.")
+        return render_template(
+            "auth_error.html",
+            detail="A verified Google email is required to use Castling.",
+        ), 403
 
     session.clear()
     session["uid"] = user["id"]

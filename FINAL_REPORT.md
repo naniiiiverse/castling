@@ -27,6 +27,25 @@
 - **Final live check passed:** `/healthz`, `/sw.js`, `/`, `/legal` all return 200;
   `/sw.js` serves `application/javascript` with `Service-Worker-Allowed: /`.
 
+## Upgrades delivered (after owner review)
+
+1. **Messages** redesigned as Instagram-style conversations: inbox list, avatars, left/right
+   chat bubbles, header with Report link, sticky composer, 4-second polling.
+2. **Casting-call reports**: "Report this call" on every casting card → new report form →
+   stored as `target_type='call'` with `call_id`; admins see the call title in the review queue.
+   Schema migration added for existing databases.
+3. **Fonts** changed to **Anton** (tall condensed headings) + **Manrope** (body), both free
+   Google Fonts (OFL).
+4. **Name change** fixed: model profile submissions now update `users.name`, so the displayed
+   name is no longer stuck to the Google account name.
+5. Homepage no longer mentions photographers.
+6. Homepage "For models" / "For agencies" text blocks removed.
+7. Legal copy: 2-hour promise changed to "as soon as possible".
+
+Latest commit: `9cf594b296bd2e7e95472f86dca42fc344d93d92` on `main`; deploy reached `live`.
+Live verification: home has no "photographers"/"For models" text, legal says "as soon as possible",
+CSS serves Anton/Manrope and bubble styles, `/sw.js` = 200. All local QA suites still pass.
+
 ## Next session checklist
 
 1. **Owner tests Google sign-in in Brave** (steps below). I cannot do this: the automated
